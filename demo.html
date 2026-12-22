@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pirate pet · animation demos</title>
+<style>
+  :root {
+    --bg: #0b0b0b; --panel: #121214; --line: #24262b; --fg: #d7dae0; --muted: #5a5f6b;
+    --dim: #8a8f99; --accent: #8fb4de; --sel: #34506f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); }
+  body { font: 13px/1.5 "JetBrainsMono Nerd Font", "JetBrains Mono", ui-monospace, monospace; padding: 22px 28px 60px; }
+  h1 { font-size: 18px; margin: 0 0 2px; font-weight: 600; letter-spacing: .2px; }
+  h2 { font-size: 13px; margin: 0 0 10px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: 1.2px; }
+  .sub { color: var(--dim); margin: 0 0 18px; max-width: 980px; }
+  section { margin-top: 26px; }
+  .chips { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin-bottom: 12px; align-items: center; }
+  .chips .grp { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .chips .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; font: inherit; }
+  .chip:hover { border-color: var(--muted); }
+  .chip.on { background: var(--sel); border-color: var(--accent); }
+  .chip .n { color: var(--accent); margin-right: 6px; }
+  .chip.on .n { color: var(--fg); }
+  .stage { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .caption { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; min-height: 22px; }
+  .caption b { font-size: 15px; }
+  .caption span { color: var(--dim); }
+  canvas { display: block; image-rendering: pixelated; }
+  #close { width: 100%; border-radius: 6px; }
+  #full { margin-top: 10px; border-radius: 4px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+  .controls button, .controls select { background: #1a1b1e; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
+  .controls button:hover, .controls select:hover { border-color: var(--muted); }
+  .controls label { color: var(--dim); display: flex; align-items: center; gap: 6px; }
+  #scrub { flex: 1; min-width: 240px; accent-color: var(--accent); }
+  #time { color: var(--dim); min-width: 110px; text-align: right; font-variant-numeric: tabular-nums; }
+  .bar { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: #171717; }
+  .bar .inner { position: relative; height: 39px; width: 1000px; background: url(bar.png) 0 0 no-repeat; transform-origin: 0 0; image-rendering: pixelated; }
+  .bar canvas { position: absolute; top: 0; }
+  .note { color: var(--dim); margin-top: 8px; max-width: 980px; }
+  .sheet { display: flex; flex-wrap: wrap; gap: 10px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 70px; }
+  .card:hover { border-color: var(--muted); }
+  .card.on { border-color: var(--accent); }
+  .card .lbl { margin-top: 6px; color: var(--dim); font-size: 11px; }
+  .card.edited .lbl::after { content: " ●"; color: var(--accent); }
+  .editor { display: none; margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; gap: 18px; }
+  .editor.open { display: flex; flex-wrap: wrap; }
+  .editor .tools { display: flex; flex-direction: column; gap: 8px; min-width: 230px; }
+  .editor .tools button { background: #1a1b1e; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; font: inherit; cursor: pointer; text-align: left; }
+  .editor .tools button.on { border-color: var(--accent); background: var(--sel); }
+  .editor textarea { width: 260px; height: 150px; background: #0e0e10; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; font: 11px/1.25 ui-monospace, monospace; padding: 6px; }
+  kbd { background: #1a1b1e; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font: inherit; font-size: 11px; }
+  #err { color: #f28b82; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Pirate pet · animation demos</h1>
+<p class="sub">Twenty-five little scenes for a 1-bit pirate who lives in the gap on your bar between the workspace icons and the world clock.
+The big view follows the pirate; below it is the whole strip, then a preview inside a screenshot of your real bar at true size.
+<kbd>Space</kbd> play/pause · <kbd>←</kbd> <kbd>→</kbd> step one frame · <kbd>R</kbd> restart · <kbd>1</kbd>–<kbd>9</kbd> pick a scene.</p>
+<div id="err"></div>
+
+<section>
+  <div class="chips" id="chips"></div>
+  <div class="stage">
+    <div class="caption"><b id="title"></b><span id="about"></span></div>
+    <canvas id="close"></canvas>
+    <canvas id="full"></canvas>
+    <div class="controls">
+      <button id="play">❚❚ Pause</button>
+      <button id="restart">⟲ Restart</button>
+      <button id="back">◀ Frame</button>
+      <button id="fwd">Frame ▶</button>
+      <input id="scrub" type="range" min="0" max="1000" value="0">
+      <span id="time"></span>
+    </div>
+    <div class="controls">
+      <label>Speed <select id="speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+      <label>Close-up <select id="zoom"><option>4</option><option selected>6</option><option>8</option><option>10</option></select>×</label>
+      <label>Colours <select id="palette"><option value="bar" selected>Your bar (light on dark)</option><option value="paper">Paper (ink on white)</option></select></label>
+      <label>Strip width <select id="width"><option>420</option><option>500</option><option selected>560</option><option>620</option></select> px</label>
+      <label><input type="checkbox" id="grid"> pixel grid</label>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>On your bar, real size</h2>
+  <div class="bar" id="barwrap"><div class="inner" id="barinner"><canvas id="real"></canvas></div></div>
+  <div class="controls"><label><input type="checkbox" id="bar2x"> show at 2× (your screen shows it at 1×)</label></div>
+  <p class="note">If there's a screenshot of your bar next to this page as <code>bar.png</code>, the pirate's strip is dropped into it.
+  In the real widget the strip would stretch to whatever room is there.</p>
+</section>
+
+<section>
+  <h2>Sprites</h2>
+  <p class="note" style="margin-top:-4px">Click a sprite to edit it pixel by pixel. Changes show up in the animation straight away and are kept in this browser.
+  To have them on your bar, click <b>Save my drawings</b> and put the file in <code>~/.config/omarchy/</code>. Keep a sprite the size it is, or it may not line up.</p>
+  <div class="sheet" id="sheet"></div>
+  <div class="editor" id="editor">
+    <canvas id="ed"></canvas>
+    <div class="tools">
+      <b id="edname"></b>
+      <button data-tool="#" class="on">■ Ink (light) <kbd>Q</kbd></button>
+      <button data-tool="o">□ Paper (dark cut-out) <kbd>W</kbd></button>
+      <button data-tool=".">· Clear (transparent) <kbd>E</kbd></button>
+      <button id="edcopy">Copy as text</button>
+      <button id="edsave">Save my drawings</button>
+      <button id="edreset">Reset this sprite</button>
+      <button id="edresetall">Reset all edits</button>
+      <button id="edclose">Close editor</button>
+      <textarea id="edtext" readonly></textarea>
+    </div>
+  </div>
+</section>
+
+<script src="src/sprites.js"></script>
+<script src="src/pirate.js"></script>
+<script src="src/engine.js"></script>
+<script src="src/world.js"></script>
+<script src="src/scenes.js"></script>
+<script src="src/custom.js"></script>
+<script>
+"use strict";
+window.onerror = function (m, s, l, c) { document.getElementById("err").textContent += m + " (line " + l + ")\n"; };
+
+var PALETTES = {
+  bar:   { ink: [0xd7, 0xda, 0xe0], paper: [0x17, 0x17, 0x17] },
+  paper: { ink: [0x1b, 0x1b, 0x1b], paper: [0xf3, 0xf0, 0xe8] },
+};
+var $ = function (id) { return document.getElementById(id); };
+
+// ------------------------------------------------------------ sprite edits
+var ORIGINAL = {};
+for (var k in SPRITES) ORIGINAL[k] = SPRITES[k].slice();
+var EDITS = {};
+try { EDITS = JSON.parse(localStorage.getItem("pirate-edits") || "{}"); } catch (e) { EDITS = {}; }
+for (var name in EDITS) if (SPRITES[name]) SPRITES[name] = EDITS[name].slice();
+
+// ------------------------------------------------------------ state
+var state = {
+  scene: 0, life: false, story: null, lifeScene: null,
+  t: 0, playing: true, speed: 1, zoom: 6, palette: "bar", W: 560, grid: false,
+  camX: null,
+};
+var sc, off, octx, img;
+
+function makeScreen() {
+  sc = new Screen(state.W, 39);
+  off = document.createElement("canvas");
+  off.width = state.W; off.height = 39;
+  octx = off.getContext("2d");
+  img = octx.createImageData(state.W, 39);
+  state.camX = null;
+}
+
+function currentScene() {
+  return state.life ? state.lifeScene : SCENES[state.scene];
+}
+
+// ------------------------------------------------------------ scene chips
+// One row of buttons per group (Beach, Sea, Waves, ...), in the order the
+// scenes are listed. Each button remembers its scene index in data-i.
+function buildChips() {
+  var box = $("chips"), rows = {};
+  box.innerHTML = "";
+  SCENES.forEach(function (s, i) {
+    var g = s.group || "Other";
+    if (!rows[g]) {
+      var lbl = document.createElement("div"); lbl.className = "grp"; lbl.textContent = g;
+      rows[g] = document.createElement("div"); rows[g].className = "row";
+      box.appendChild(lbl); box.appendChild(rows[g]);
+    }
+    var b = document.createElement("button");
+    b.className = "chip"; b.dataset.i = i;
+    b.innerHTML = '<span class="n">' + (i + 1) + "</span>" + s.name;
+    b.onclick = function () { pick(i); };
+    rows[g].appendChild(b);
+  });
+  var lbl2 = document.createElement("div"); lbl2.className = "grp"; lbl2.textContent = "All";
+  var row = document.createElement("div"); row.className = "row";
+  var life = document.createElement("button");
+  life.className = "chip"; life.dataset.i = "life";
+  life.innerHTML = '<span class="n">∞</span>Life mode (one story, scene after scene)';
+  // Life mode follows the story rules in scenes.js (Story): every scene starts
+  // where the last one left him.
+  life.onclick = function () { state.life = true; state.story = new Story(); state.lifeScene = state.story.next(); state.t = 0; state.camX = null; state.playing = true; refreshChips(); };
+  row.appendChild(life);
+  box.appendChild(lbl2); box.appendChild(row);
+}
+function refreshChips() {
+  var chips = $("chips").querySelectorAll(".chip");
+  for (var i = 0; i < chips.length; i++) {
+    var on = state.life ? chips[i].dataset.i === "life" : chips[i].dataset.i === String(state.scene);
+    chips[i].classList.toggle("on", on);
+  }
+  var s = currentScene();
+  var where = { ashore: "ashore, ship at the pier", stranded: "stranded, no ship", sea: "at sea" };
+  $("title").textContent = (state.life ? "Life mode · " : (state.scene + 1) + ". ") + s.name +
+    (state.life ? "  →  then " + where[state.story.at] : "");
+  $("about").textContent = s.about;
+}
+function pick(i) {
+  state.life = false; state.scene = i; state.t = 0; state.camX = null; state.playing = true;
+  refreshChips();
+}
+
+// ------------------------------------------------------------ drawing
+// The screen's picture, one number per pixel (the engine packs 32 into one).
+function pixels() {
+  var out = new Uint8Array(sc.V * sc.H);
+  for (var y = 0; y < sc.H; y++) for (var x = 0; x < sc.V; x++) out[y * sc.V + x] = sc.get(x, y);
+  return out;
+}
+
+function render() {
+  var s = currentScene();
+  sc.clear();
+  try { s.draw(sc, Math.min(state.t, s.dur)); } catch (e) { $("err").textContent = s.id + ": " + e.message; }
+  var buf = pixels();
+  // Life mode: a short dissolve between scenes, in 1-bit (pixels drop out).
+  if (state.life && state.t > s.dur - 0.5) {
+    var k = (state.t - (s.dur - 0.5)) / 0.5;
+    for (var i = 0; i < buf.length; i++) if (hash(i * 7) < k) buf[i] = 0;
+  }
+  var pal = PALETTES[state.palette], d = img.data, flash = sc.flash ? 1 : 0;
+  for (i = 0; i < buf.length; i++) {
+    var c = (buf[i] ^ flash) ? pal.ink : pal.paper;
+    d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255;
+  }
+  octx.putImageData(img, 0, 0);
+
+  // Close-up: a window that follows the pirate.
+  var close = $("close"), box = close.parentElement, cw = box.clientWidth - 28;
+  var z = state.zoom, win = Math.min(state.W, Math.floor(cw / z));
+  if (close.width !== win * z || close.height !== 39 * z) { close.width = win * z; close.height = 39 * z; }
+  var fx = sc.focus ? sc.focus.x : state.W / 2;
+  var target = clamp(Math.round(fx - win / 2), 0, Math.max(0, state.W - win));
+  state.camX = state.camX === null ? target : state.camX + (target - state.camX) * 0.18;
+  var cx = Math.round(clamp(state.camX, 0, Math.max(0, state.W - win)));
+  var ctx = close.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(off, cx, 0, win, 39, 0, 0, win * z, 39 * z);
+  if (state.grid && z >= 4) {
+    ctx.strokeStyle = state.palette === "bar" ? "rgba(255,255,255,.06)" : "rgba(0,0,0,.08)";
+    ctx.beginPath();
+    for (var gx = 0; gx <= win; gx++) { ctx.moveTo(gx * z + .5, 0); ctx.lineTo(gx * z + .5, 39 * z); }
+    for (var gy = 0; gy <= 39; gy++) { ctx.moveTo(0, gy * z + .5); ctx.lineTo(win * z, gy * z + .5); }
+    ctx.stroke();
+  }
+  close.style.width = (win * z) + "px";
+
+  // Whole strip at the largest whole-number scale that fits.
+  var full = $("full"), fz = Math.max(1, Math.floor(cw / state.W));
+  if (full.width !== state.W * fz) { full.width = state.W * fz; full.height = 39 * fz; }
+  var fctx = full.getContext("2d");
+  fctx.imageSmoothingEnabled = false;
+  fctx.drawImage(off, 0, 0, state.W, 39, 0, 0, state.W * fz, 39 * fz);
+  fctx.strokeStyle = "rgba(143,180,222,.55)";
+  fctx.lineWidth = 2;
+  fctx.strokeRect(cx * fz + 1, 1, win * fz - 2, 39 * fz - 2);
+
+  // Real size, inside the bar screenshot. The bar is always drawn with your
+  // bar's colours here, whatever the palette above.
+  var real = $("real");
+  if (real.width !== state.W) { real.width = state.W; real.height = 39; real.style.left = "150px"; }
+  var rctx = real.getContext("2d");
+  var rimg = rctx.createImageData(state.W, 39), rd = rimg.data, bp = PALETTES.bar;
+  for (i = 0; i < buf.length; i++) {
+    var v = buf[i] ^ flash, cc = v ? bp.ink : bp.paper;
+    rd[i * 4] = cc[0]; rd[i * 4 + 1] = cc[1]; rd[i * 4 + 2] = cc[2]; rd[i * 4 + 3] = 255;
+  }
+  rctx.putImageData(rimg, 0, 0);
+
+  $("time").textContent = state.t.toFixed(2) + " / " + s.dur + " s";
+  if (!scrubbing) $("scrub").value = Math.round(state.t / s.dur * 1000);
+}
+
+// ------------------------------------------------------------ loop
+var last = performance.now(), scrubbing = false;
+function tick(now) {
+  var dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (state.playing) {
+    state.t += dt * state.speed;
+    var s = currentScene();
+    if (state.t > s.dur) {
+      if (state.life) {
+        state.lifeScene = state.story.next();
+        state.camX = null;
+        refreshChips();
+      }
+      state.t = 0;
+    }
+  }
+  render();
+  requestAnimationFrame(tick);
+}
+
+function setPlaying(p) { state.playing = p; $("play").textContent = p ? "❚❚ Pause" : "▶ Play"; }
+function step(dir) { setPlaying(false); state.t = clamp(state.t + dir / 30, 0, currentScene().dur); }
+
+$("play").onclick = function () { setPlaying(!state.playing); };
+$("restart").onclick = function () { state.t = 0; state.camX = null; setPlaying(true); };
+$("back").onclick = function () { step(-1); };
+$("fwd").onclick = function () { step(1); };
+$("scrub").oninput = function () { scrubbing = true; setPlaying(false); state.t = this.value / 1000 * currentScene().dur; state.camX = null; };
+$("scrub").onchange = function () { scrubbing = false; };
+$("speed").onchange = function () { state.speed = +this.value; };
+$("zoom").onchange = function () { state.zoom = +this.value; state.camX = null; };
+$("palette").onchange = function () { state.palette = this.value; drawSheet(); };
+$("width").onchange = function () { state.W = +this.value; makeScreen(); };
+$("grid").onchange = function () { state.grid = this.checked; };
+$("bar2x").onchange = function () {
+  var inner = $("barinner");
+  inner.style.transform = this.checked ? "scale(2)" : "";
+  $("barwrap").style.height = this.checked ? "80px" : "";
+};
+document.addEventListener("keydown", function (e) {
+  if (e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") return;
+  if (e.key === " ") { e.preventDefault(); setPlaying(!state.playing); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+  else if (e.key === "r" || e.key === "R") { state.t = 0; state.camX = null; setPlaying(true); }
+  else if (/^[1-9]$/.test(e.key)) pick(+e.key - 1);
+  else if (editing && (e.key === "q" || e.key === "w" || e.key === "e")) setTool({ q: "#", w: "o", e: "." }[e.key]);
+});
+
+// ------------------------------------------------------------ sprite sheet + editor
+var editing = null, tool = "#";
+
+function paintSprite(canvas, rows, z, gridLines) {
+  var g = spriteGrid(rows), pal = PALETTES[state.palette];
+  canvas.width = g.w * z; canvas.height = g.h * z;
+  var ctx = canvas.getContext("2d");
+  ctx.fillStyle = state.palette === "bar" ? "#171717" : "#f3f0e8";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (var r = 0; r < g.h; r++) for (var c = 0; c < g.w; c++) {
+    // (32 pixels to a number: `mask` has the ones the sprite covers, `ink` the lit ones)
+    var at = r * g.n + (c >> 5), v = (g.mask[at] >>> c) & 1 ? (g.ink[at] >>> c) & 1 : -1;
+    if (v === -1) {
+      if (gridLines) { ctx.fillStyle = state.palette === "bar" ? "#1d1e21" : "#e9e5da"; if ((r + c) & 1) ctx.fillRect(c * z, r * z, z, z); }
+      continue;
+    }
+    var col = v ? pal.ink : pal.paper;
+    ctx.fillStyle = "rgb(" + col.join(",") + ")";
+    if (!v && state.palette === "bar") ctx.fillStyle = "#000";
+    ctx.fillRect(c * z, r * z, z, z);
+  }
+  if (gridLines) {
+    ctx.strokeStyle = state.palette === "bar" ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.1)";
+    ctx.beginPath();
+    for (c = 0; c <= g.w; c++) { ctx.moveTo(c * z + .5, 0); ctx.lineTo(c * z + .5, g.h * z); }
+    for (r = 0; r <= g.h; r++) { ctx.moveTo(0, r * z + .5); ctx.lineTo(g.w * z, r * z + .5); }
+    ctx.stroke();
+  }
+}
+
+function drawSheet() {
+  var sheet = $("sheet");
+  sheet.innerHTML = "";
+  Object.keys(SPRITES).forEach(function (n) {
+    var card = document.createElement("div");
+    card.className = "card" + (EDITS[n] ? " edited" : "") + (editing === n ? " on" : "");
+    var cv = document.createElement("canvas");
+    paintSprite(cv, SPRITES[n], 4, false);
+    var lbl = document.createElement("div");
+    lbl.className = "lbl"; lbl.textContent = n;
+    card.appendChild(cv); card.appendChild(lbl);
+    card.onclick = function () { openEditor(n); };
+    sheet.appendChild(card);
+  });
+  if (editing) drawEditor();
+}
+
+function openEditor(n) {
+  editing = n;
+  $("editor").classList.add("open");
+  $("edname").textContent = n + (EDITS[n] ? "  (edited)" : "");
+  drawSheet();
+  $("editor").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function drawEditor() {
+  var rows = SPRITES[editing], z = Math.max(10, Math.min(26, Math.floor(560 / spriteGrid(rows).w)));
+  paintSprite($("ed"), rows, z, true);
+  $("ed").dataset.z = z;
+  $("edtext").value = "SPRITES." + editing + " = [\n" + rows.map(function (r) { return '  "' + r + '",'; }).join("\n") + "\n];";
+}
+
+function setTool(t) {
+  tool = t;
+  document.querySelectorAll(".editor [data-tool]").forEach(function (b) { b.classList.toggle("on", b.dataset.tool === t); });
+}
+document.querySelectorAll(".editor [data-tool]").forEach(function (b) { b.onclick = function () { setTool(b.dataset.tool); }; });
+
+var painting = false;
+function paintAt(e) {
+  var cv = $("ed"), rect = cv.getBoundingClientRect(), z = +cv.dataset.z;
+  var c = Math.floor((e.clientX - rect.left) / z), r = Math.floor((e.clientY - rect.top) / z);
+  var rows = SPRITES[editing];
+  if (r < 0 || r >= rows.length || c < 0 || c >= rows[r].length || rows[r][c] === tool) return;
+  var next = rows.slice();
+  next[r] = next[r].slice(0, c) + tool + next[r].slice(c + 1);
+  SPRITES[editing] = next;
+  EDITS[editing] = next;
+  forgetBaked();
+  localStorage.setItem("pirate-edits", JSON.stringify(EDITS));
+  $("edname").textContent = editing + "  (edited)";
+  drawEditor();
+}
+$("ed").addEventListener("mousedown", function (e) { painting = true; paintAt(e); });
+$("ed").addEventListener("mousemove", function (e) { if (painting) paintAt(e); });
+window.addEventListener("mouseup", function () { if (painting) { painting = false; drawSheet(); } });
+
+$("edcopy").onclick = function () {
+  var ta = $("edtext");
+  ta.select();
+  (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).catch(function () { document.execCommand("copy"); });
+  this.textContent = "Copied ✓";
+  var b = this; setTimeout(function () { b.textContent = "Copy as text"; }, 1200);
+};
+// All the edited sprites, as the file the plugin reads (see src/custom.js).
+$("edsave").onclick = function () {
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(EDITS, null, 1)], { type: "application/json" }));
+  a.download = "pirate-pet-sprites.json";
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+};
+$("edreset").onclick = function () {
+  if (!editing) return;
+  SPRITES[editing] = ORIGINAL[editing].slice();
+  delete EDITS[editing];
+  forgetBaked();
+  localStorage.setItem("pirate-edits", JSON.stringify(EDITS));
+  $("edname").textContent = editing;
+  drawSheet();
+};
+$("edresetall").onclick = function () {
+  for (var n in EDITS) SPRITES[n] = ORIGINAL[n].slice();
+  EDITS = {};
+  forgetBaked();
+  localStorage.removeItem("pirate-edits");
+  if (editing) $("edname").textContent = editing;
+  drawSheet();
+};
+$("edclose").onclick = function () { editing = null; $("editor").classList.remove("open"); drawSheet(); };
+
+// ------------------------------------------------------------ go
+var q = new URLSearchParams(location.search);
+if (q.get("scene")) { var idx = SCENES.findIndex(function (s) { return s.id === q.get("scene"); }); if (idx >= 0) state.scene = idx; }
+if (q.get("t")) { state.t = +q.get("t"); setPlaying(false); }
+makeScreen();
+buildChips();
+refreshChips();
+drawSheet();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

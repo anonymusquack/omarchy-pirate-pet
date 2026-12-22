@@ -1,0 +1,327 @@
+{
+  "schemaVersion": 1,
+  "id": "gaspe.pirate-pet",
+  "name": "Pirate pet",
+  "version": "1.7.0",
+  "author": "gaspe",
+  "license": "MIT",
+  "description": "A 1-bit pirate who lives on your bar, one scene of his life after another. Fits any bar, and plays full screen too.",
+  "kinds": [
+    "bar-widget",
+    "service"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "service": "Screensaver.qml"
+  },
+  "barWidget": {
+    "displayName": "Pirate pet",
+    "description": "A 1-bit pirate living his life between your bar's widgets",
+    "category": "Fun",
+    "allowMultiple": false,
+    "defaultSection": "left",
+    "schema": [
+      {
+        "key": "screensaver",
+        "type": "boolean",
+        "label": "Be the screen saver",
+        "description": "Play full screen when the laptop is left idle, and from Omarchy's menu, instead of Omarchy's screen saver.",
+        "defaultValue": false
+      },
+      {
+        "key": "desktopSpacing",
+        "type": "boolean",
+        "label": "Room for ten desktops",
+        "description": "Measure his strip as if all ten desktops were open, so it does not move as desktops come and go.",
+        "defaultValue": true
+      },
+      {
+        "key": "powerSaver",
+        "type": "boolean",
+        "label": "Rest on battery saver",
+        "description": "While the battery saver power profile is on, stand still and stay off as the screen saver, so he costs nothing.",
+        "defaultValue": true
+      },
+      {
+        "key": "animation",
+        "type": "boolean",
+        "label": "Animation",
+        "description": "Off, he is put away as a skull among the hidden indicators. Click the skull to bring him back.",
+        "defaultValue": true
+      },
+      {
+        "key": "width",
+        "type": "integer",
+        "label": "Width (0 = all of his room)",
+        "min": 0,
+        "max": 10000,
+        "step": 10,
+        "defaultValue": 0,
+        "description": "How many pixels of his world show. More than his room goes on behind the other widgets, up to the whole bar."
+      },
+      {
+        "key": "position",
+        "type": "integer",
+        "label": "Position",
+        "description": "Where in his room he stays, from 0 (left) to 100 (right).",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "defaultValue": 50
+      },
+      {
+        "key": "faint",
+        "type": "boolean",
+        "label": "Everything faint",
+        "description": "Draw him and his whole world as faintly as the scenery behind the icons.",
+        "defaultValue": false
+      },
+      {
+        "key": "size",
+        "type": "integer",
+        "label": "Size (0 = fits the bar)",
+        "description": "How many dots of the screen each of his pixels takes, as far as the bar is tall enough.",
+        "min": 0,
+        "max": 8,
+        "step": 1,
+        "defaultValue": 0
+      },
+      {
+        "key": "color",
+        "type": "string",
+        "label": "Colour",
+        "description": "Empty for the bar's own, \"accent\", \"urgent\" or \"warning\" for the theme's, or any \"#rrggbb\".",
+        "defaultValue": ""
+      },
+      {
+        "key": "backdrop",
+        "type": "integer",
+        "label": "Scenery behind the icons, in percent",
+        "description": "How strongly his world is drawn behind other widgets.",
+        "min": 10,
+        "max": 100,
+        "step": 10,
+        "defaultValue": 40
+      },
+      {
+        "key": "clouds",
+        "type": "boolean",
+        "label": "Clouds",
+        "description": "In fair weather. A storm brings its own.",
+        "defaultValue": true
+      },
+      {
+        "key": "fullscreenSize",
+        "type": "integer",
+        "label": "Size in full screen, in percent",
+        "min": 50,
+        "max": 200,
+        "step": 25,
+        "defaultValue": 100
+      },
+      {
+        "key": "speed",
+        "type": "integer",
+        "label": "Speed, in percent",
+        "min": 25,
+        "max": 200,
+        "step": 25,
+        "defaultValue": 100
+      },
+      {
+        "key": "stroll",
+        "type": "integer",
+        "label": "Strolls from his spot, in pixels",
+        "description": "How far he walks from it before the ground slides instead.",
+        "min": 0,
+        "max": 150,
+        "step": 10,
+        "defaultValue": 80
+      },
+      {
+        "key": "rightClick",
+        "type": "enum",
+        "label": "Right-click",
+        "options": [
+          {
+            "value": "next",
+            "label": "Next scene"
+          },
+          {
+            "value": "fullscreen",
+            "label": "Full screen"
+          },
+          {
+            "value": "away",
+            "label": "Put him away"
+          },
+          {
+            "value": "nothing",
+            "label": "Nothing"
+          }
+        ],
+        "defaultValue": "next"
+      },
+      {
+        "key": "scenes",
+        "type": "multiselect",
+        "label": "Scenes",
+        "description": "Leave empty to play them all.",
+        "noSelectionText": "All scenes",
+        "placeholderText": "Search scenes...",
+        "emptyText": "No scenes",
+        "options": [
+          {
+            "value": "stroll",
+            "label": "Beach stroll",
+            "description": "Walks, looks around, stretches, naps under the palm until a coconut lands on his hat."
+          },
+          {
+            "value": "hammock",
+            "label": "Hammock nap",
+            "description": "Yawns, climbs into his hammock and dozes off. A crab pinches his toe; he goes flying. Grumbles, climbs back in."
+          },
+          {
+            "value": "dig",
+            "label": "Treasure dig",
+            "description": "Checks his map, finds the X, digs, pulls up a chest and dances in the gold."
+          },
+          {
+            "value": "tame",
+            "label": "New parrot",
+            "description": "A wild parrot circles; he holds out a cracker; it lands on his hand, eats, hops on his shoulder and they stroll off singing."
+          },
+          {
+            "value": "lose",
+            "label": "Lost parrot",
+            "description": "Out walking together until a pretty parrot flies by. His parrot follows her. He chases, jumps, misses; a feather drifts down onto his hat."
+          },
+          {
+            "value": "rum",
+            "label": "Rum and a jig",
+            "description": "Night on the beach: a campfire and a bottle of rum. A swig, another, another. Then a wobbly jig round the fire, hat thrown to the stars, until he keels over and snores."
+          },
+          {
+            "value": "sail",
+            "label": "Set sail",
+            "description": "Strolls down the pier, leaps aboard, hoists the sail and sails off."
+          },
+          {
+            "value": "landfall",
+            "label": "Landfall",
+            "description": "Sails home to the pier, furls the sail, drops anchor, hops ashore and looks back at his ship, pleased."
+          },
+          {
+            "value": "build",
+            "label": "New ship",
+            "description": "Stranded without a ship, he builds one out of driftwood: hammers the hull together plank by plank, raises the mast, shoves her into the sea, jumps aboard and sails off."
+          },
+          {
+            "value": "storm",
+            "label": "Into the storm",
+            "description": "Clouds roll in, rain, lightning flashes the whole bar, the ship pitches. Then a rainbow."
+          },
+          {
+            "value": "kraken",
+            "label": "Sea monster",
+            "description": "Bubbles, then tentacles all round the ship. He fights them off with his cutlass and the kraken slinks away."
+          },
+          {
+            "value": "kraken-loss",
+            "label": "Kraken wins",
+            "description": "The kraken is too big this time: a tentacle plucks him off the deck and flings him away, the ship is dragged under. He wakes up washed up on a beach."
+          },
+          {
+            "value": "wipeout",
+            "label": "Wave wipeout",
+            "description": "Admires the sea a bit too close. A breaker taller than the bar rears up, knocks him flat and steals his hat. Grumpy walk home."
+          },
+          {
+            "value": "rogue",
+            "label": "Rogue wave",
+            "description": "Sailing along whistling until he hears a roar behind him: a wave twice the ship's size lifts it, curls over and smashes it. He wakes up washed up on a beach."
+          },
+          {
+            "value": "ditch",
+            "label": "Ride it out",
+            "description": "The same monster wave, but this time he grabs a plank, jumps ship and surfs it. The wave flattens his ship; he rides all the way to the beach and plants the plank in the sand."
+          },
+          {
+            "value": "surf",
+            "label": "Surf's up",
+            "description": "Rides a curling breaker on a plank: carves, jumps, wobbles, gets swallowed, pops back up."
+          },
+          {
+            "value": "thunder",
+            "label": "Thunderstorm",
+            "description": "Raises his hook to feel for rain. Lightning finds it: inverted pirate, hair on end, hat in orbit."
+          },
+          {
+            "value": "raid",
+            "label": "Village raid",
+            "description": "Tiptoes into the village, swipes a sack of gold, gets chased off by a villager with a pitchfork."
+          },
+          {
+            "value": "brawl-win",
+            "label": "Raid: brawl (wins)",
+            "description": "Caught red-handed, he squares up to the villager. A dust-up of fists, boots and hook. He walks out of it with the gold, whistling."
+          },
+          {
+            "value": "brawl-lose",
+            "label": "Raid: brawl (loses)",
+            "description": "Same dust-up, other ending: he's left flat on the sand while the villager marches home with the gold and his hat. The hat comes flying back out of the door."
+          },
+          {
+            "value": "burn",
+            "label": "Raid: burn it down",
+            "description": "Turns up with a torch. The houses go up, the villagers run, he scoops up the gold they dropped... until an ember lands on his hat."
+          },
+          {
+            "value": "cannon",
+            "label": "Raid: cannons",
+            "description": "Anchors offshore and opens fire. Cannonballs flatten the huts, the villagers scatter, he has himself fired onto the beach and digs the gold out of the rubble."
+          },
+          {
+            "value": "battle-win",
+            "label": "Sea battle (wins)",
+            "description": "A navy ship blocks his way. Cannons! His third shot takes their mast down and they sink. A chest bobs up from the wreck; he hooks it and sails on."
+          },
+          {
+            "value": "battle-lose",
+            "label": "Sea battle (loses)",
+            "description": "The navy outguns him: hits, fire on deck, the mast comes down and the ship sinks. He floats off on a plank and wakes up on a beach."
+          },
+          {
+            "value": "battle-shark",
+            "label": "Sea battle (shark)",
+            "description": "Loses the battle, floats off on a plank... and a shark circles. It bites off his hook. Washed up on the beach, he builds himself a new one out of a fork."
+          }
+        ]
+      },
+      {
+        "key": "fps",
+        "type": "integer",
+        "label": "Frames per second",
+        "min": 4,
+        "max": 30,
+        "step": 1,
+        "defaultValue": 10
+      },
+      {
+        "key": "idle",
+        "type": "integer",
+        "label": "Pause after this many seconds away (0 = never)",
+        "min": 0,
+        "max": 3600,
+        "step": 10,
+        "defaultValue": 60
+      },
+      {
+        "key": "battery",
+        "type": "boolean",
+        "label": "Half the frame rate on battery",
+        "defaultValue": true
+      }
+    ]
+  }
+}
