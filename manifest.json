@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "gaspe.pirate-pet",
   "name": "Pirate pet",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "author": "gaspe",
   "license": "MIT",
   "description": "A 1-bit pirate who lives on your bar, one scene of his life after another. Fits any bar, and plays full screen too.",

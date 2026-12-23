@@ -70,7 +70,7 @@ Item {
   }
   readonly property string drawn: drawings.text
   onDrawnChanged: root.useDrawings()
-  Component.onCompleted: root.useDrawings()
+  Component.onCompleted: { root.useDrawings(); root.undoOldSwitch() }
   function useDrawings() {
     var wrong = Pirate.customArt(root.drawn)
     if (wrong) console.warn("gaspe.pirate-pet: pirate-pet-sprites.json: " + wrong)
@@ -118,22 +118,14 @@ Item {
     onTriggered: if (root.mode === "idle" && !idle.isIdle) root.stop()
   }
 
-  // Omarchy has a switch for its own screen saver, a flag file. Ours being on
-  // turns that one off, or both would start. The second file remembers that
-  // it was us, so turning ours off only gives back what we took.
-  readonly property string flags:
-    'state="$HOME/.local/state/omarchy"; off="$state/toggles/screensaver-off"; ours="$state/gaspe.pirate-pet.screensaver"; '
-  readonly property string takeOver:
-    root.flags + 'if [[ ! -f $off ]]; then mkdir -p "$state/toggles" && touch "$ours" "$off"; fi; '
-  readonly property string giveBack:
-    root.flags + 'if [[ -f $ours ]]; then rm -f "$off" "$ours"; fi; '
-
+  // Omarchy's own screen saver starts at the same moment. We leave it switched
+  // on and take over from its window as it opens (below), so nothing we do
+  // outlasts us: with the plugin off, removed or crashed, Omarchy's is simply
+  // the one you see. This asks for the case where its window never comes,
+  // because the user has switched it off; the wait gives it time to.
   Process {
     id: ask
-    // The switch again, in case Omarchy's was turned back on since. The
-    // moment's wait lets Omarchy, which is told of the idle time when we are,
-    // act on it first.
-    command: ["bash", "-c", root.takeOver + 'sleep 0.3; omarchy-shell idle status']
+    command: ["bash", "-c", "sleep 1; omarchy-shell idle status"]
     stdout: StdioCollector {
       onStreamFinished: {
         var s = {}
@@ -144,12 +136,12 @@ Item {
   }
   function playIdle() { grace.restart(); root.mode = "idle" }
 
-  // Omarchy's menu (System > Screensaver) starts Omarchy's screen saver
-  // whatever that switch says, and so might a key binding. So we also watch
-  // for its window opening, play over it, and then close it underneath.
+  // Omarchy's screen saver opening, because the laptop is idle or from its
+  // menu (System > Screensaver): play over it, then close it underneath, the
+  // way Omarchy's idle service does. On battery saver it's left alone.
   Connections {
     target: Hyprland
-    enabled: root.armed
+    enabled: root.armed && !root.saving
     function onRawEvent(event) {
       if (event.name !== "openlayer" || event.data !== "org.omarchy.screensaver" || root.locked) return
       if (!root.playing) { if (idle.isIdle) root.playIdle(); else root.play() }
@@ -157,13 +149,13 @@ Item {
     }
   }
 
-  // Only once shell.json has reached us: until then "off" just means "don't know yet".
-  readonly property bool settled: "id" in root.settings
-  function syncSwitch() {
-    if (root.settled) Quickshell.execDetached(["bash", "-c", root.armed ? root.takeOver : root.giveBack])
+  // Up to 1.7.0 we switched Omarchy's screen saver off with its flag file, and
+  // left a second file to say it was us. If that's still there, undo it, once.
+  function undoOldSwitch() {
+    Quickshell.execDetached(["bash", "-c",
+      'state="$HOME/.local/state/omarchy"; ours="$state/gaspe.pirate-pet.screensaver"; ' +
+      'if [[ -f $ours ]]; then rm -f "$state/toggles/screensaver-off" "$ours"; fi'])
   }
-  onArmedChanged: root.syncSwitch()
-  onSettledChanged: root.syncSwitch()
 
   // ------------------------------------------------------------ the windows
 

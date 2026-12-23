@@ -48,8 +48,7 @@ omarchy bar put gaspe.pirate-pet --after omarchy.workspaces
 (Use `--after` with whatever workspaces widget your bar has, e.g. a clone of it.)
 From a copy of the sources, `./build.sh --install` does the work of the first line.
 
-To remove him, first turn off **Be the screen saver** on his card if you turned
-it on (that gives Omarchy's own screen saver back), then:
+To remove him:
 
 ```bash
 omarchy plugin remove gaspe.pirate-pet
@@ -128,12 +127,12 @@ As the screen saver he follows Omarchy's rules: he starts after `idle.screensave
 seconds (in `~/.config/omarchy/shell.json`, 150 unless you changed it), not
 while Stay Awake is on or a video is playing, and Omarchy still locks the
 screen after `idle.lock` seconds, which ends him. With the battery saver on
-(and "Rest on battery saver" too) he doesn't start.
+(and "Rest on battery saver" too) he doesn't start, and Omarchy's own screen
+saver plays instead.
 
-Turning him on as the screen saver switches Omarchy's own off (the file
-`~/.local/state/omarchy/toggles/screensaver-off`), and turning him off
-switches it back. So turn him off *before* you remove the plugin; if you
-forgot, `omarchy-toggle screensaver-off off` brings Omarchy's back.
+He changes nothing in Omarchy to do this: its own screen saver stays switched
+on, and he plays over it and closes it as it opens. Disable or remove the
+plugin at any time and Omarchy's is back by itself.
 
 It runs only while it shows: about 2% of one CPU core on a 1920x1200 screen
 (5% in a storm), and nothing at all when closed.
